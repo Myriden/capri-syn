@@ -764,9 +764,17 @@ impl Line {
         }
         self.closing = true;
         let draft = self.input.read(cx).value().to_string();
-        let sent = std::mem::take(&mut self.sent);
-        (self.on_ask)(Ask::Closed { restore, draft, sent }, cx).ok();
-        window.remove_window();
+        let sent = self.sent.clone();
+        match (self.on_ask)(Ask::Closed { restore, draft, sent }, cx) {
+            Ok(()) => {
+                window.remove_window();
+            }
+            Err(_) => {
+                self.closing = false;
+                eprintln!("synaps-avatar: line: closure not acknowledged; window and draft retained");
+                cx.notify();
+            }
+        }
     }
 
     fn last_reply(&self) -> Option<&str> {
