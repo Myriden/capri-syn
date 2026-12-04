@@ -683,8 +683,12 @@ impl X11 {
 /// The Stage handle shares the connection (and the body id) with the Desktop.
 impl Stage for Arc<X11> {
     /// Override-redirect pop-ups: no WM placement, no decorations, no taskbar entry.
-    fn dress(&self, _role: Role, o: &mut WindowOptions) {
-        o.kind = WindowKind::PopUp;
+    fn dress(&self, role: Role, o: &mut WindowOptions) {
+        o.kind = if role == Role::Line {
+            WindowKind::Floating
+        } else {
+            WindowKind::PopUp
+        };
     }
 
     /// The XID from GPUI's raw handle; the body also gets its compositor hints.
